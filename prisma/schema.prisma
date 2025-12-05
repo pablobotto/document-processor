@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Process {
+  id                  String     @id @default(uuid())
+  state               String
+  folderPath          String
+  startedAt           DateTime
+  finishedAt          DateTime?
+  estimatedCompletion DateTime?
+  error               String?
+  
+  // progress state
+  totalFiles      Int     @default(0)
+  processedFiles  Int     @default(0)
+  percentage      Int     @default(0)
+
+  result String?
+  activityLogs ActivityLog[]
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  process   Process  @relation(fields: [processId], references: [id])
+  processId String
+
+  timestamp DateTime @default(now())
+  message   String
+  type      String   // info | progress | error | stopped | completed | etc
+}
