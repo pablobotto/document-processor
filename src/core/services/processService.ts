@@ -111,7 +111,8 @@ export class ProcessService {
 
       switch (msg.type) {
         case "progress": {
-          // Update progress in DB
+          // Update progress in DB failed due to SQL lite limitations, same to estimatedCompletion
+          //const estimatedCompletion = calculateEstimatedCompletion(msg.started_at,msg.processed_files,msg.total_files);
           const percentage = Math.round((msg.processed_files / Math.max(1, msg.total_files)) * 100);
           await this.activityLogRepository.create(process_id, `Processed ${msg.processed_files}/${msg.total_files} files: progress ${percentage}%`, "progress");
           break;
@@ -204,6 +205,19 @@ export class ProcessService {
 
 function cryptoRandomUUID(): UUID {
   return crypto.randomUUID() as UUID;
+}
+
+function calculateEstimatedCompletion( startedAt: string | Date, processedFiles: number, totalFiles: number): Date | null {
+  if (processedFiles === 0 || totalFiles === 0) return null;
+
+  const startTime = typeof startedAt === "string" ? new Date(startedAt) : startedAt;
+  const now = new Date();
+
+  const elapsedMs = now.getTime() - startTime.getTime();
+  const timePerFile = elapsedMs / processedFiles;
+
+  const remainingFiles = totalFiles - processedFiles;
+  return new Date(now.getTime() + remainingFiles * timePerFile);
 }
 
 export const processService = new ProcessService();

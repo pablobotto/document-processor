@@ -1,7 +1,6 @@
 import { ProcessService } from "../src/core/services/processService";
 import { ProcessRepository } from "../src/infra/db/processRepository";
 import { ActivityLogRepository } from "../src/infra/db/logActivityRepository";
-import { Worker } from "worker_threads";
 import { ProcessState } from "../src/core/models/process";
 
 // Mock dependencies
@@ -18,7 +17,6 @@ describe("ProcessService", () => {
     processRepoMock = new ProcessRepository() as jest.Mocked<ProcessRepository>;
     logRepoMock = new ActivityLogRepository() as jest.Mocked<ActivityLogRepository>;
     service = new ProcessService();
-    // Override private repos with mocks
     (service as any).processRepository = processRepoMock;
     (service as any).activityLogRepository = logRepoMock;
   });
